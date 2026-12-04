@@ -16,31 +16,27 @@
 
 ## ขั้นตอน (ครั้งเดียว ~10 นาที)
 
-### 1. push โปรเจกต์ขึ้น GitHub
+### 1. โค้ดอยู่บน GitHub แล้ว
 
-ต้องมี `render.yaml` อยู่ที่ **root ของ repository** และ Dockerfile อยู่ที่ `backend/Dockerfile`
+branch ที่พร้อม deploy: **`vexis-deploy`** ของ repo
+`noppasitdeelert-new/Truemoney-api-Noxvalis-` (public) — ไม่ต้อง push เอง
 
-```bash
-cd VEXIS-Slip-Reader
-git init
-git add .
-git commit -m "VEXIS Slip Verification Engine"
-git branch -M main
-git remote add origin https://github.com/<your-account>/vexis.git
-git push -u origin main
-```
+ถ้าย้ายไป repo อื่น ให้ push โฟลเดอร์ `VEXIS-Slip-Reader/` ขึ้นไปทั้งโฟลเดอร์
+โดยคงโครงสร้างเดิม (`VEXIS-Slip-Reader/render.yaml`, `VEXIS-Slip-Reader/backend/Dockerfile`)
 
 ### 2. สร้าง Blueprint
 
 1. เข้า <https://dashboard.render.com> → **New** → **Blueprint**
-2. เลือก repository และ branch `main`
-3. Render จะอ่าน `render.yaml` และแสดง:
+2. เลือก repository `Truemoney-api-Noxvalis-` และ branch **`vexis-deploy`**
+3. ในช่อง **Blueprint Path** กรอก `VEXIS-Slip-Reader/render.yaml`
+   (Render เว้นว่างแล้วมองหา `render.yaml` ที่ root ซึ่งเป็นของ bot — ต้องกรอกช่องนี้)
+4. Render จะอ่าน `render.yaml` และแสดง:
    - `vexis-db` (PostgreSQL)
    - `vexis` (Docker web service + disk `vexis-uploads`)
-4. กรอกค่าที่ระบบถาม:
+5. กรอกค่าที่ระบบถาม:
    - **ADMIN_EMAIL** — อีเมลผู้ดูแล
    - **ADMIN_PASSWORD** — รหัสผ่าน ≥ 10 ตัวอักษร
-5. กด **Apply** แล้วรอ build (ครั้งแรก 5–10 นาที เพราะ build ทั้ง frontend + backend และดาวน์โหลด traineddata)
+6. กด **Apply** แล้วรอ build (ครั้งแรก 5–10 นาที เพราะ build ทั้ง frontend + backend และดาวน์โหลด traineddata)
 
 ### 3. สร้างบัญชีผู้ดูแล
 
