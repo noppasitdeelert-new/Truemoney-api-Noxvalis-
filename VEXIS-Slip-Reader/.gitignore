@@ -1,0 +1,27 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+
+# runtime data (never commit user uploads or OCR caches)
+backend/uploads/
+backend/.ocr-cache/
+backend/ocr-data/
+backend/.tmp/
+*.traineddata
+*.traineddata.gz
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tsbuildinfo
+
+# build artefacts
+VEXIS-Slip-Reader.zip
+coverage/

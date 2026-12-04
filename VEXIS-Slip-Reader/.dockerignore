@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/build
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/uploads
+**/.ocr-cache
+**/ocr-data
+**/*.log
+VEXIS-Slip-Reader.zip
+docs
+README.md

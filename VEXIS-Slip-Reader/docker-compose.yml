@@ -1,0 +1,80 @@
+# VEXIS Slip Verification Engine — Docker Compose
+# Owner: newgamer | Copyright (c) 2026 Newgamer
+#
+#   cp .env.example .env      # แก้รหัสผ่าน/secret ก่อน
+#   docker compose up -d --build
+#   docker compose exec backend npx tsx src/scripts/seedAdmin.ts   # สร้าง admin ครั้งแรก
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vexis-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vexis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?กรุณาตั้ง POSTGRES_PASSWORD ใน .env}
+      POSTGRES_DB: ${POSTGRES_DB:-vexis}
+      TZ: Asia/Bangkok
+    volumes:
+      - vexis_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-vexis} -d ${POSTGRES_DB:-vexis}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # ไม่ expose ออกภายนอกโดยค่าเริ่มต้น — backend คุยผ่าน network ภายใน
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: vexis-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vexis}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-vexis}?schema=public
+      UPLOAD_DIR: /app/backend/uploads
+      OCR_CACHE_DIR: /app/backend/.ocr-cache
+      OCR_LANG_PATH: /app/backend/ocr-data
+    volumes:
+      - vexis_uploads:/app/backend/uploads
+      - vexis_ocr_cache:/app/backend/.ocr-cache
+    expose:
+      - '4000'
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          "node -e \"fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"",
+        ]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 40s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: vexis-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - '${WEB_PORT:-8080}:80'
+
+volumes:
+  vexis_pgdata:
+  vexis_uploads:
+  vexis_ocr_cache:

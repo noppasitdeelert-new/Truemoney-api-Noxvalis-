@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 Newgamer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+ข้อจำกัดความรับผิดชอบเพิ่มเติม (Additional disclaimer)
+
+VEXIS Slip Verification Engine เป็นเครื่องมือช่วยตรวจสอบเท่านั้น:
+- ข้อความที่อ่านได้จาก OCR ไม่ถือเป็นหลักฐานการโอนเงิน
+- สถานะ VERIFIED จะเกิดขึ้นเฉพาะเมื่อได้รับข้อมูลจากผู้ให้บริการ/ธนาคารที่เชื่อมต่อ
+  ผ่าน Provider Adapter ที่ผู้ใช้งานตั้งค่าเองและได้รับอนุญาตให้เข้าถึงแล้ว
+- ข้อมูล Statement ที่อัปโหลดเป็นข้อมูลที่ผู้ใช้นำเข้า ระบบไม่สามารถรับรองความถูกต้อง
+  ของเอกสารต้นฉบับได้โดยอัตโนมัติ
+- ผู้ใช้งานต้องปฏิบัติตามข้อกำหนดของธนาคาร/ผู้ให้บริการ และกฎหมายที่เกี่ยวข้อง
+  (รวมถึง PDPA) ในการจัดเก็บและประมวลผลข้อมูลส่วนบุคคล

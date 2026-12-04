@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #05060f;
+  --color-panel: #0a0c1b;
+  --color-panel2: #0e1226;
+  --color-elevated: #121834;
+  --color-line: #1c2444;
+  --color-line-soft: #151b33;
+  --color-ink: #eaefff;
+  --color-muted: #8e97bd;
+  --color-faint: #5e6789;
+  --color-violet: #7c5cff;
+  --color-violet-soft: #a68cff;
+  --color-cyan: #22d3ee;
+  --color-mint: #34d399;
+  --color-amber: #fbbf24;
+  --color-rose: #fb7185;
+
+  --font-sans: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-xl2: 1.25rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line-soft);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(900px 500px at 12% -10%, rgba(124, 92, 255, 0.18), transparent 60%),
+      radial-gradient(700px 420px at 95% 0%, rgba(34, 211, 238, 0.1), transparent 55%),
+      linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: auto, auto, 48px 48px, 48px 48px;
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(124, 92, 255, 0.35);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #232c4d;
+    border-radius: 999px;
+    border: 2px solid var(--color-void);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #33406d;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  input[type='file'] {
+    color: var(--color-muted);
+  }
+}
+
+@layer components {
+  .vexis-card {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0)) ,
+      var(--color-panel);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    box-shadow: 0 18px 40px -30px rgba(0, 0, 0, 0.9);
+  }
+
+  .vexis-glow {
+    box-shadow:
+      0 0 0 1px rgba(124, 92, 255, 0.25),
+      0 0 40px -12px rgba(124, 92, 255, 0.55);
+  }
+
+  .vexis-input {
+    width: 100%;
+    background: var(--color-panel2);
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .vexis-input::placeholder {
+    color: var(--color-faint);
+  }
+  .vexis-input:focus {
+    outline: none;
+    border-color: rgba(124, 92, 255, 0.7);
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.16);
+  }
+  .vexis-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .vexis-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+  }
+
+  .vexis-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.85rem;
+  }
+  .vexis-table thead th {
+    text-align: left;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    background: rgba(18, 24, 52, 0.6);
+    border-bottom: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+  .vexis-table tbody td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--color-line-soft);
+    vertical-align: middle;
+  }
+  .vexis-table tbody tr:hover {
+    background: rgba(124, 92, 255, 0.06);
+  }
+
+  .vexis-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vexis-grid-bg {
+    background-image: radial-gradient(rgba(124, 92, 255, 0.25) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+}
+
+@keyframes vx-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.vx-pulse { animation: vx-pulse 1.6s ease-in-out infinite; }
+
+@keyframes vx-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.vx-in { animation: vx-in 220ms ease-out both; }

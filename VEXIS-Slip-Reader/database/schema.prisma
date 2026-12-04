@@ -1,0 +1,312 @@
+// VEXIS Slip Verification Engine — Database schema
+// Owner: newgamer | Copyright (c) 2026 Newgamer
+// PostgreSQL + Prisma. Never run `prisma migrate reset` on a live database.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  ANALYST
+  VIEWER
+}
+
+enum SlipStatus {
+  VERIFIED
+  DUPLICATE
+  WRONG_ACCOUNT
+  PENDING
+  REJECTED
+  OCR_FAILED
+  UNVERIFIED
+}
+
+enum StatementStatus {
+  PENDING
+  PARSED
+  PARTIAL
+  FAILED
+}
+
+enum TransactionStatus {
+  SUCCESS
+  PENDING
+  FAILED
+  UNKNOWN
+}
+
+enum EntryDirection {
+  IN
+  OUT
+}
+
+enum ActorType {
+  USER
+  API_TOKEN
+  SYSTEM
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(VIEWER)
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  slips         Slip[]
+  statements    Statement[]
+  apiTokens     ApiToken[]
+  auditLogs     AuditLog[]
+  apiRequestLog ApiRequestLog[]
+
+  @@map("users")
+}
+
+model ApiToken {
+  id                String    @id @default(uuid())
+  name              String
+  tokenPrefix       String
+  tokenHash         String    @unique
+  scopes            String[]  @default([])
+  rateLimitPerMin   Int       @default(60)
+  isActive          Boolean   @default(true)
+  expiresAt         DateTime?
+  lastUsedAt        DateTime?
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  userId            String
+
+  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requestLog ApiRequestLog[]
+
+  @@index([userId])
+  @@map("api_tokens")
+}
+
+model ReceivingAccount {
+  id                 String    @id @default(uuid())
+  label              String
+  bankCode           String
+  bankName           String
+  accountName        String
+  accountNumber      String
+  accountNumberMasked String
+  promptpayId        String?
+  isPrimary          Boolean   @default(false)
+  isActive           Boolean   @default(true)
+  verifiedAt         DateTime?
+  verificationNote   String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  slips Slip[]
+
+  @@unique([bankCode, accountNumber])
+  @@index([isActive, isPrimary])
+  @@map("receiving_accounts")
+}
+
+model Slip {
+  id                  String     @id @default(uuid())
+  status              SlipStatus @default(UNVERIFIED)
+  imagePath           String
+  imageMime           String
+  imageSize           Int
+  imageSha256         String
+  ocrText             String?
+  ocrConfidence       Float?
+  ocrEngine           String?
+  parsed              Json?
+  senderName          String?
+  senderAccount       String?
+  receiverName        String?
+  receiverAccount     String?
+  bankName            String?
+  bankCode            String?
+  amount              Decimal?   @db.Decimal(18, 2)
+  currency            String     @default("THB")
+  transferAt          DateTime?
+  reference           String?
+  providerTransactionId String?
+  verificationNote    String?
+  rejectionReason     String?
+  transactionId       String?    @unique
+  receivingAccountId  String?
+  duplicateOfId       String?
+  userId              String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  transaction       Transaction?       @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  receivingAccount  ReceivingAccount?  @relation(fields: [receivingAccountId], references: [id], onDelete: SetNull)
+  duplicateOf       Slip?               @relation("SlipDuplicate", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates        Slip[]              @relation("SlipDuplicate")
+  user              User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  verificationLogs  VerificationLog[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([reference])
+  @@index([imageSha256])
+  @@map("slips")
+}
+
+model Transaction {
+  id                    String            @id @default(uuid())
+  provider              String
+  providerTransactionId String
+  reference             String?
+  amount                Decimal           @db.Decimal(18, 2)
+  currency              String            @default("THB")
+  status                TransactionStatus @default(UNKNOWN)
+  senderName            String?
+  senderAccount         String?
+  receiverName          String?
+  receiverAccount       String?
+  occurredAt            DateTime
+  rawPayload            Json?
+  verifiedAt            DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  slips Slip[]
+
+  @@unique([provider, providerTransactionId])
+  @@index([reference])
+  @@index([occurredAt])
+  @@map("transactions")
+}
+
+model Statement {
+  id             String          @id @default(uuid())
+  filename       String
+  originalName   String
+  mime           String
+  size           Int
+  sha256         String
+  status         StatementStatus @default(PENDING)
+  parseErrors    Json?
+  sourceFormat   String
+  totalIn        Decimal         @default(0) @db.Decimal(18, 2)
+  totalOut       Decimal         @default(0) @db.Decimal(18, 2)
+  entryCount     Int             @default(0)
+  openingBalance Decimal?        @db.Decimal(18, 2)
+  closingBalance Decimal?        @db.Decimal(18, 2)
+  currency       String          @default("THB")
+  metadata       Json?
+  userId         String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  user    User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  entries StatementEntry[]
+
+  @@index([createdAt])
+  @@map("statements")
+}
+
+model StatementEntry {
+  id                  String          @id @default(uuid())
+  statementId         String
+  rowIndex            Int
+  occurredAt          DateTime?
+  dateText            String?
+  timeText            String?
+  description         String?
+  amountIn            Decimal?        @db.Decimal(18, 2)
+  amountOut           Decimal?        @db.Decimal(18, 2)
+  balance             Decimal?        @db.Decimal(18, 2)
+  direction           EntryDirection?
+  raw                 Json
+  parseWarning        String?
+  isPossibleDuplicate Boolean         @default(false)
+  duplicateOfEntryId  String?
+  groupKey            String?
+  createdAt           DateTime        @default(now())
+
+  statement Statement @relation(fields: [statementId], references: [id], onDelete: Cascade)
+
+  @@index([statementId, rowIndex])
+  @@index([occurredAt])
+  @@map("statement_entries")
+}
+
+model VerificationLog {
+  id        String     @id @default(uuid())
+  slipId    String
+  status    SlipStatus
+  reason    String
+  provider  String?
+  details   Json?
+  createdAt DateTime   @default(now())
+
+  slip Slip @relation(fields: [slipId], references: [id], onDelete: Cascade)
+
+  @@index([slipId, createdAt])
+  @@map("verification_logs")
+}
+
+model ApiRequestLog {
+  id         String   @id @default(uuid())
+  apiTokenId String?
+  userId     String?
+  method     String
+  path       String
+  statusCode Int
+  ip         String?
+  userAgent  String?
+  durationMs Int
+  createdAt  DateTime @default(now())
+
+  apiToken ApiToken? @relation(fields: [apiTokenId], references: [id], onDelete: SetNull)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([apiTokenId, createdAt])
+  @@map("api_request_logs")
+}
+
+model AuditLog {
+  id         String    @id @default(uuid())
+  actorId    String?
+  actorType  ActorType @default(SYSTEM)
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model WebhookEvent {
+  id              String   @id @default(uuid())
+  provider        String
+  externalEventId String
+  signatureValid  Boolean  @default(false)
+  payload         Json
+  processedAt     DateTime?
+  createdAt       DateTime @default(now())
+
+  @@unique([provider, externalEventId])
+  @@index([createdAt])
+  @@map("webhook_events")
+}
